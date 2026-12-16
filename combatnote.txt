@@ -1,0 +1,200 @@
+# Projeto RPG — Design do sistema de combate
+
+## 1. Filosofia de design
+
+Desenvolver um sistema de combate por turnos inspirado em Dungeon Antiqua, D&D B/X e RPGs clássicos, mas com maior profundidade tática (*crunch*), sem recorrer à complexidade de um combate baseado em quadrículas.
+
+Princípios fundamentais:
+
+- Poucas regras universais, mas muitas interações entre elas.
+- Complexidade nas decisões, simplicidade nas regras.
+- Classes qualitativamente distintas, não apenas numericamente.
+- Inimigos diferenciados por seus comportamentos e estratégias.
+- Integração entre combate, exploração e gerenciamento de recursos.
+- Evitar a divisão rígida entre Tank, Healer e DPS.
+- Implementação do zero em Python, utilizando Pyxel.
+
+## 2. Estrutura da arena
+
+O combate ocorre em três zonas abstratas:
+
+**EXT INIMIGO ↔ CNT ↔ EXT ALIADO**
+
+- EXT inimigo: retaguarda dos adversários.
+- CNT: zona central de confronto e engagement.
+- EXT aliado: retaguarda dos aventureiros.
+
+Não existem quadrículas ou coordenadas individuais dentro da arena. Vários combatentes podem ocupar simultaneamente uma mesma zona.
+
+O grupo comporta até cinco aventureiros.
+
+## 3. Economia de ações
+
+Cada combatente pode, durante seu turno:
+
+1. Movimentar-se opcionalmente.
+2. Executar uma ação.
+
+Ações possíveis:
+
+- Atacar.
+- Conjurar magia.
+- Utilizar item.
+- Defender-se.
+- Executar habilidade especial.
+
+Inicialmente, considerar o limite de movimentação de uma zona por turno.
+
+## 4. Engagement e controle territorial
+
+- O CNT constitui a zona ordinária de combate melee.
+- A presença de adversários no CNT impede o avanço para o EXT adversário.
+- Caso não existam adversários no CNT, torna-se possível avançar sobre a retaguarda inimiga.
+- Certas habilidades, como furtividade e invisibilidade, permitem ignorar essa restrição.
+- Considerar ataques melee na retaguarda após uma invasão bem-sucedida.
+- Ataques ranged podem ocorrer entre diferentes zonas, conforme as propriedades das armas.
+- As mesmas regras fundamentais devem valer tanto para aliados quanto para inimigos.
+
+O controle do CNT deve constituir uma dimensão estratégica fundamental do combate.
+
+## 5. Magias e manipulação das zonas
+
+O mago não deve ser simplesmente uma fonte de dano. Sua principal particularidade é a capacidade de manipular as condições do combate e suas regras.
+
+Sugestões de magias:
+
+| Magia | Efeito proposto |
+|---|---|
+| Fireball | Dano a todos os ocupantes de uma zona, incluindo aliados. |
+| Magic Missile | Dano a um alvo individual. |
+| Web | Impede a saída dos ocupantes de uma zona. |
+| Grease | Dificulta a entrada em uma zona. |
+| Fear | Força adversários a recuarem. |
+| Sleep | Adormece criaturas suscetíveis. |
+| Haste | Permite movimentação adicional. |
+| Invisibility | Permite ignorar engagement. |
+| Wall of Fire | Causa dano aos combatentes que entram em uma zona. |
+| Teleport | Transporta um personagem entre zonas. |
+| Darkness | Prejudica ataques ranged envolvendo uma zona. |
+| Dispel Magic | Remove efeitos mágicos. |
+| Poison Cloud | Causa dano persistente em uma zona. |
+
+Magias podem afetar personagens individuais ou zonas inteiras.
+
+Efeitos de área podem atingir aliados, tornando o posicionamento especialmente relevante.
+
+## 6. Identidade das classes
+
+Possíveis arquétipos:
+
+| Classe | Particularidade tática |
+|---|---|
+| Guerreiro | Controle e manutenção do CNT. |
+| Ladino | Furtividade, infiltração e ruptura da retaguarda. |
+| Mago | Manipulação das zonas e condições de combate. |
+| Clérigo | Proteção, recuperação e neutralização de efeitos. |
+| Arqueiro | Pressão ofensiva entre zonas. |
+| Paladino | Interceptação e proteção dos aliados. |
+
+As classes devem interagir organicamente com as regras universais, evitando a necessidade de dezenas de habilidades exclusivas.
+
+A lista definitiva de classes ainda será estabelecida.
+
+## 7. Inteligência artificial dos inimigos
+
+Inimigos devem possuir estratégias próprias, e não apenas atributos diferentes.
+
+Exemplos:
+
+- Goblin: recua quando está enfraquecido.
+- Orc: avança agressivamente ao CNT.
+- Esqueleto: sustenta o CNT até ser destruído.
+- Arqueiro: procura permanecer na retaguarda.
+- Assassino: consegue ignorar engagement mediante furtividade.
+- Ogro: empurra adversários para outras zonas.
+- Necromante: invoca esqueletos no CNT para proteger-se.
+- Dragão: utiliza ataques que atingem zonas inteiras.
+- Lobo: procura explorar retaguardas desprotegidas.
+
+A composição dos encontros deve importar tanto quanto o poder individual dos monstros.
+
+## 8. Combinações e estratégias emergentes
+
+Exemplos:
+
+- Guerreiro sustenta o CNT enquanto o ladino invisível invade a retaguarda inimiga.
+- Mago utiliza Fear para esvaziar o CNT, permitindo o avanço dos combatentes melee.
+- Grupo recua do CNT antes de conjurar Fireball sobre os inimigos.
+- Web impede que adversários escapem de uma zona afetada por Poison Cloud.
+- Darkness protege uma zona contra ataques ranged.
+- Necromante mantém sua retaguarda protegida invocando criaturas no CNT.
+
+A profundidade deve emergir da combinação entre regras, classes, magias e comportamentos.
+
+## 9. Integração entre combate e exploração
+
+Considerar magias com utilidade dentro e fora do combate, recuperando a filosofia dos RPGs clássicos.
+
+| Magia | Utilidade na exploração |
+|---|---|
+| Invisibility | Evitar encontros. |
+| Light | Iluminar dungeons. |
+| Knock | Abrir portas trancadas. |
+| Levitate | Atravessar fossos e obstáculos. |
+| Detect Magic | Identificar objetos e elementos encantados. |
+| Teleport | Escapar ou retornar à entrada de uma dungeon. |
+
+Considerar recursos mágicos limitados por expedição, obrigando o jogador a escolher entre empregá-los em combate ou preservá-los para a exploração.
+
+## 10. Implementação técnica
+
+Representação inicial das zonas em Python:
+
+- EXT_ENEMY = 0
+- CNT = 1
+- EXT_ALLY = 2
+
+Cada combatente deverá possuir, entre outros atributos:
+
+- Facção.
+- Zona atual.
+- HP.
+- Atributos.
+- Classe ou tipo de criatura.
+- Equipamentos.
+- Habilidades.
+- Condições e efeitos ativos.
+
+O sistema não necessita de pathfinding, colisões ou coordenadas individuais durante o combate.
+
+A interface deverá representar visualmente as três zonas, os combatentes, seus estados e as ações disponíveis.
+
+Separar a lógica das regras de combate da sua representação gráfica em Pyxel.
+
+## 11. Questões pendentes para prototipagem
+
+- Sistema de iniciativa e ordem dos turnos.
+- Atributos e fórmulas de ataque, defesa e dano.
+- Alcance e penalidades das armas ranged.
+- Regras definitivas de melee após invasão da retaguarda.
+- Recuo, disengagement e fuga.
+- Possibilidade de interromper movimentações.
+- Resistências e testes de salvamento.
+- Duração e acumulação de efeitos.
+- Sistema de aprendizado e memorização de magias.
+- MP versus spell slots.
+- Condições de vitória e derrota.
+- Balanceamento das classes.
+- Interface de combate.
+
+## 12. Instrução para retomada do desenvolvimento
+
+Ao chegarmos à etapa de implementação do combate, utilizar este documento como referência de game design.
+
+Começar com um protótipo mínimo contendo três zonas, movimentação, ataques melee, ataques ranged, engagement e Fireball.
+
+Posteriormente, introduzir classes, condições, magias utilitárias e inteligência artificial.
+
+Desenvolver incrementalmente, explicando o código e os algoritmos empregados. O objetivo é aprender a programar um RPG do zero, e não simplesmente receber uma engine pronta.
+
+Preservar a filosofia fundamental: simplicidade estrutural e profundidade tática emergente.
