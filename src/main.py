@@ -1,5 +1,9 @@
 
 import pyxel
+import pyxel
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 WIDTH = 256
@@ -7,14 +11,14 @@ HEIGHT = 240
 FPS = 30
 TILE_SIZE = 16
 
-TILE_COLORS = {
-    0: 11,  # Grass
-    1: 12,  # Water
-    2: 13,  # Mountain
-    3: 3,   # Forest
-    4: 15,  # Road
-    5: 8,   # Settlement
-    6: 10,  # Bridge
+TILE_SPRITES = {
+    0: (8, 8),  # Grass
+    1: (16, 8),  # Water
+    2: (16, 0),  # Mountain
+    3: (24, 8),   # Forest
+    4: (8, 0),  # Road
+    5: (0, 8),   # Settlement
+    6: (24, 0),  # Bridge
 }
 
 TILE_WALKABLE = {
@@ -86,12 +90,17 @@ def update():
 def draw_map():
     for y, row in enumerate(world_map):
         for x, tile in enumerate(row):
-            pyxel.rect(
+
+            u, v = TILE_SPRITES[tile]
+
+            pyxel.blt(
                 x * TILE_SIZE,
                 y * TILE_SIZE,
+                0,
+                u,
+                v,
                 TILE_SIZE,
-                TILE_SIZE,
-                TILE_COLORS[tile]
+                TILE_SIZE
             )
 
 
@@ -110,4 +119,5 @@ def draw():
 
 
 pyxel.init(WIDTH, HEIGHT, title="Dungeon Crawl Game", fps=FPS)
+pyxel.load(str(BASE_DIR / "assets" / "game.pyxres"))
 pyxel.run(update, draw)
