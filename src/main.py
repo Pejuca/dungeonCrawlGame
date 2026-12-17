@@ -1,4 +1,3 @@
-
 import pyxel
 import pyxel
 from pathlib import Path
@@ -12,13 +11,13 @@ FPS = 30
 TILE_SIZE = 16
 
 TILE_SPRITES = {
-    0: (8, 8),  # Grass
-    1: (16, 8),  # Water
-    2: (16, 0),  # Mountain
-    3: (24, 8),   # Forest
-    4: (8, 0),  # Road
-    5: (0, 8),   # Settlement
-    6: (24, 0),  # Bridge
+    0: (48, 0),  # Grass
+    1: (32, 0),  # Water
+    2: (64, 0),  # Mountain
+    3: (96, 0),   # Forest
+    4: (16, 0),  # Road
+    5: (112, 0),   # Settlement
+    6: (80, 0),  # Bridge
 }
 
 TILE_WALKABLE = {
@@ -29,6 +28,13 @@ TILE_WALKABLE = {
     4: True,   # Road
     5: True,   # Settlement
     6: True,   # Bridge
+}
+
+PLAYER_SPRITES = {
+    "down":  [(0, 0), (0, 16)],
+    "left":  [(0, 0), (0, 16)],
+    "right": [(0, 32), (0, 48)],
+    "up":    [(0, 32), (0, 48)],
 }
 
 world_map = [
@@ -52,6 +58,13 @@ world_map = [
 player_x = 1
 player_y = 3
 
+player_pixel_x = player_x * TILE_SIZE
+player_pixel_y = player_y * TILE_SIZE
+
+MOVE_SPEED = 2
+
+player_direction = "down"
+
 def can_move(x, y):
     if x < 0 or x >= len(world_map[0]):
         return False
@@ -63,8 +76,44 @@ def can_move(x, y):
 
     return TILE_WALKABLE[tile]
 
+def is_moving():
+    return (
+        player_pixel_x != player_x * TILE_SIZE
+        or player_pixel_y != player_y * TILE_SIZE
+    )
+
+def update_player_animation():
+    global player_pixel_x, player_pixel_y
+
+    target_x = player_x * TILE_SIZE
+    target_y = player_y * TILE_SIZE
+
+    if player_pixel_x < target_x:
+        player_pixel_x = min(player_pixel_x + MOVE_SPEED, target_x)
+
+    elif player_pixel_x > target_x:
+        player_pixel_x = max(player_pixel_x - MOVE_SPEED, target_x)
+
+    if player_pixel_y < target_y:
+        player_pixel_y = min(player_pixel_y + MOVE_SPEED, target_y)
+
+    elif player_pixel_y > target_y:
+        player_pixel_y = max(player_pixel_y - MOVE_SPEED, target_y)
+
 def move_player(dx, dy):
-    global player_x, player_y
+    global player_x, player_y, player_direction
+
+    if dx == -1:
+        player_direction = "left"
+
+    elif dx == 1:
+        player_direction = "right"
+
+    elif dy == -1:
+        player_direction = "up"
+
+    elif dy == 1:
+        player_direction = "down"
 
     new_x = player_x + dx
     new_y = player_y + dy
@@ -74,18 +123,40 @@ def move_player(dx, dy):
         player_y = new_y
 
 def update():
+    if not is_moving():
 
-    if pyxel.btnp(pyxel.KEY_LEFT, hold=8, repeat=4):
-        move_player(-1, 0)
+        if pyxel.btn(pyxel.KEY_LEFT):
+            move_player(-1, 0)
 
-    elif pyxel.btnp(pyxel.KEY_RIGHT, hold=8, repeat=4):
-        move_player(1, 0)
+        elif pyxel.btn(pyxel.KEY_RIGHT):
+            move_player(1, 0)
 
-    elif pyxel.btnp(pyxel.KEY_UP, hold=8, repeat=4):
-        move_player(0, -1)
+        elif pyxel.btn(pyxel.KEY_UP):
+            move_player(0, -1)
 
-    elif pyxel.btnp(pyxel.KEY_DOWN, hold=8, repeat=4):
-        move_player(0, 1)
+        elif pyxel.btn(pyxel.KEY_DOWN):
+            move_player(0, 1)
+
+    update_player_animation()
+
+def draw_player():
+    frame = 0
+
+    if is_moving():
+        frame = (pyxel.frame_count // 4) % 2
+
+    u, v = PLAYER_SPRITES[player_direction][frame]
+
+    pyxel.blt(
+        player_pixel_x,
+        player_pixel_y,
+        0,
+        u,
+        v,
+        TILE_SIZE,
+        TILE_SIZE,
+        0
+    )
 
 def draw_map():
     for y, row in enumerate(world_map):
@@ -103,19 +174,11 @@ def draw_map():
                 TILE_SIZE
             )
 
-
 def draw():
     pyxel.cls(0)
 
     draw_map()
-
-    pyxel.rect(
-        player_x * TILE_SIZE,
-        player_y * TILE_SIZE,
-        TILE_SIZE,
-        TILE_SIZE,
-        4
-    )
+    draw_player()
 
 
 pyxel.init(WIDTH, HEIGHT, title="Dungeon Crawl Game", fps=FPS)
