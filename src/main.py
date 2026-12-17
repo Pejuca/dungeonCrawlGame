@@ -55,8 +55,13 @@ world_map = [
     [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
 ]
 
+# world_map = [row * 3 for row in world_map] * 3
+
 player_x = 1
 player_y = 3
+
+camera_x = 0
+camera_y = 0
 
 player_pixel_x = player_x * TILE_SIZE
 player_pixel_y = player_y * TILE_SIZE
@@ -100,6 +105,21 @@ def update_player_animation():
     elif player_pixel_y > target_y:
         player_pixel_y = max(player_pixel_y - MOVE_SPEED, target_y)
 
+def update_camera():
+    global camera_x, camera_y
+
+    map_width = len(world_map[0]) * TILE_SIZE
+    map_height = len(world_map) * TILE_SIZE
+
+    camera_x = player_pixel_x + TILE_SIZE // 2 - WIDTH // 2
+    camera_y = player_pixel_y + TILE_SIZE // 2 - HEIGHT // 2
+
+    max_camera_x = max(0, map_width - WIDTH)
+    max_camera_y = max(0, map_height - HEIGHT)
+
+    camera_x = max(0, min(camera_x, max_camera_x))
+    camera_y = max(0, min(camera_y, max_camera_y))
+
 def move_player(dx, dy):
     global player_x, player_y, player_direction
 
@@ -138,6 +158,7 @@ def update():
             move_player(0, 1)
 
     update_player_animation()
+    update_camera()
 
 def draw_player():
     frame = 0
@@ -148,8 +169,8 @@ def draw_player():
     u, v = PLAYER_SPRITES[player_direction][frame]
 
     pyxel.blt(
-        player_pixel_x,
-        player_pixel_y,
+        player_pixel_x - camera_x,
+        player_pixel_y - camera_y,
         0,
         u,
         v,
@@ -159,14 +180,28 @@ def draw_player():
     )
 
 def draw_map():
-    for y, row in enumerate(world_map):
-        for x, tile in enumerate(row):
+    start_x = camera_x // TILE_SIZE
+    start_y = camera_y // TILE_SIZE
 
+    end_x = min(
+        len(world_map[0]),
+        (camera_x + WIDTH + TILE_SIZE - 1) // TILE_SIZE
+    )
+
+    end_y = min(
+        len(world_map),
+        (camera_y + HEIGHT + TILE_SIZE - 1) // TILE_SIZE
+    )
+
+    for y in range(start_y, end_y):
+        for x in range(start_x, end_x):
+
+            tile = world_map[y][x]
             u, v = TILE_SPRITES[tile]
 
             pyxel.blt(
-                x * TILE_SIZE,
-                y * TILE_SIZE,
+                x * TILE_SIZE - camera_x,
+                y * TILE_SIZE - camera_y,
                 0,
                 u,
                 v,
