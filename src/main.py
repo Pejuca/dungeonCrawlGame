@@ -1,5 +1,6 @@
 import pyxel
 import json
+import textwrap
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -10,31 +11,64 @@ HEIGHT = 240
 FPS = 30
 TILE_SIZE = 16
 
-TILE_SPRITES = {
-    0: (48, 0),  # Grass
-    1: (32, 0),  # Water
-    2: (64, 0),  # Mountain
-    3: (96, 0),   # Forest
-    4: (16, 0),  # Road
-    5: (112, 0),   # Settlement
-    6: (80, 0),  # Bridge
-}
+STATE_EXPLORATION = "exploration"
+STATE_DIALOGUE = "dialogue"
 
-TILE_WALKABLE = {
-    0: True,   # Grass
-    1: False,  # Water
-    2: False,  # Mountain
-    3: True,   # Forest
-    4: True,   # Road
-    5: True,   # Settlement
-    6: True,   # Bridge
+DIALOGUE_HEIGHT = 72
+DIALOGUE_MARGIN = 4
+
+game_state = STATE_EXPLORATION
+
+active_dialogue = None
+dialogue_progress = 0
+
+TILESETS = {
+    "overworld": {
+        0: {"sprite": (0, 48, 0),  "walkable": True}, # Grass
+        1: {"sprite": (0, 32, 0),  "walkable": False}, # Water
+        2: {"sprite": (0, 64, 0),  "walkable": False}, # Mountain
+        3: {"sprite": (0, 96, 0),  "walkable": True}, # Forest
+        4: {"sprite": (0, 16, 0),  "walkable": True}, # Road
+        5: {"sprite": (0, 112, 0), "walkable": True}, # Settlement
+        6: {"sprite": (0, 80, 0),  "walkable": True}, # Bridge
+    },
+
+    "town": {
+        0: {"sprite": (1, 0, 0),  "walkable": True}, # sparse grass ground
+        1: {"sprite": (1, 16, 48), "walkable": True}, # ground
+        2: {"sprite": (1, 32, 32), "walkable": False}, # floor-wall
+        3: {"sprite": (1, 32, 48), "walkable": False}, # wall
+        4: {"sprite": (1, 32, 16), "walkable": False}, # window
+        5: {"sprite": (1, 48, 32), "walkable": True}, # door-floor
+        6: {"sprite": (1, 48, 16), "walkable": False}, # door-upper
+        7: {"sprite": (1, 0, 16), "walkable": False}, # roof-upper
+        8: {"sprite": (1, 0, 48), "walkable": False}, # roof-middle
+        9: {"sprite": (1, 16, 16), "walkable": False}, # door-low
+        10: {"sprite": (1, 0, 32), "walkable": False}, # special-german-roof
+    },
 }
 
 PLAYER_SPRITES = {
-    "down":  [(0, 0), (0, 16)],
-    "left":  [(0, 0), (0, 16)],
-    "right": [(0, 32), (0, 48)],
-    "up":    [(0, 32), (0, 48)],
+    "mounted": {
+        "down":  [(0, 0), (0, 16)],
+        "left":  [(0, 0), (0, 16)],
+        "right": [(0, 32), (0, 48)],
+        "up":    [(0, 32), (0, 48)],
+    },
+
+    "on_foot": {
+        "down":  [(0, 0), (0, 16)],
+        "left":  [(0, 0), (0, 16)],
+        "right": [(0, 32), (0, 48)],
+        "up":    [(0, 32), (0, 48)],
+    },
+}
+
+DIRECTIONS = {
+    "left":  (-1, 0),
+    "right": (1, 0),
+    "up":    (0, -1),
+    "down":  (0, 1),
 }
 
 def load_map(map_id):
@@ -60,6 +94,54 @@ MOVE_SPEED = 2
 
 player_direction = "down"
 
+def get_tile_data(x, y):
+    tile = world_map[y][x]
+
+    tileset = TILESETS[current_map["tileset"]]
+
+    return tileset[tile]
+
+def get_npc_at(x, y):
+    for npc in current_map.get("npcs", []):
+
+        if npc["x"] == x and npc["y"] == y:
+            return npc
+
+    return None
+
+def get_facing_tile():
+    dx, dy = DIRECTIONS[player_direction]
+
+    return player_x + dx, player_y + dy
+
+def start_dialogue(npc):
+    global game_state, active_dialogue, dialogue_progress
+
+    active_dialogue = {
+        "speaker": npc["name"],
+        "text": npc["dialogue"]
+    }
+
+    dialogue_progress = 0
+
+    game_state = STATE_DIALOGUE
+
+def end_dialogue():
+    global game_state, active_dialogue, dialogue_progress
+
+    active_dialogue = None
+    dialogue_progress = 0
+
+    game_state = STATE_EXPLORATION
+
+def interact():
+    x, y = get_facing_tile()
+
+    npc = get_npc_at(x, y)
+
+    if npc is not None:
+        start_dialogue(npc)
+
 def can_move(x, y):
     if x < 0 or x >= len(world_map[0]):
         return False
@@ -67,9 +149,15 @@ def can_move(x, y):
     if y < 0 or y >= len(world_map):
         return False
 
-    tile = world_map[y][x]
+    if not get_tile_data(x, y)["walkable"]:
+        return False
 
-    return TILE_WALKABLE[tile]
+    npc = get_npc_at(x, y)
+
+    if npc is not None and npc["solid"]:
+        return False
+
+    return True
 
 def is_moving():
     return (
@@ -165,8 +253,12 @@ def check_transition():
 
     return False
 
-def update():
+def update_exploration():
     if not is_moving():
+
+        if pyxel.btnp(pyxel.KEY_Z):
+            interact()
+            return
 
         if pyxel.btn(pyxel.KEY_LEFT):
             move_player(-1, 0)
@@ -190,13 +282,44 @@ def update():
 
     update_camera()
 
+def update_dialogue():
+    global dialogue_progress
+
+    text = active_dialogue["text"]
+
+    if pyxel.btnp(pyxel.KEY_Z):
+
+        if dialogue_progress < len(text):
+            dialogue_progress = len(text)
+
+        else:
+            end_dialogue()
+
+        return
+
+    dialogue_progress = min(
+        dialogue_progress + 1,
+        len(text)
+    )
+
+def update():
+    if game_state == STATE_EXPLORATION:
+        update_exploration()
+    elif game_state == STATE_DIALOGUE:
+        update_dialogue()
+
 def draw_player():
     frame = 0
 
     if is_moving():
         frame = (pyxel.frame_count // 4) % 2
 
-    u, v = PLAYER_SPRITES[player_direction][frame]
+    if current_map["type"] == "overworld":
+        player_style = "mounted"
+    else:
+        player_style = "on_foot"
+
+    u, v = PLAYER_SPRITES[player_style][player_direction][frame]
 
     pyxel.blt(
         player_pixel_x - camera_x,
@@ -208,6 +331,22 @@ def draw_player():
         TILE_SIZE,
         0
     )
+
+def draw_npcs():
+    for npc in current_map.get("npcs", []):
+
+        bank, u, v = npc["sprite"]
+
+        pyxel.blt(
+            npc["x"] * TILE_SIZE - camera_x,
+            npc["y"] * TILE_SIZE - camera_y,
+            bank,
+            u,
+            v,
+            TILE_SIZE,
+            TILE_SIZE,
+            0
+        )
 
 def draw_map():
     start_x = camera_x // TILE_SIZE
@@ -226,13 +365,13 @@ def draw_map():
     for y in range(start_y, end_y):
         for x in range(start_x, end_x):
 
-            tile = world_map[y][x]
-            u, v = TILE_SPRITES[tile]
+            tile_data = get_tile_data(x, y)
+            bank, u, v = tile_data["sprite"]
 
             pyxel.blt(
                 x * TILE_SIZE - camera_x,
                 y * TILE_SIZE - camera_y,
-                0,
+                bank,
                 u,
                 v,
                 TILE_SIZE,
@@ -251,12 +390,58 @@ def draw_debug():
         7
     )
 
+def draw_dialogue():
+    if active_dialogue is None:
+        return
+
+    x = DIALOGUE_MARGIN
+    y = HEIGHT - DIALOGUE_HEIGHT - DIALOGUE_MARGIN
+
+    width = WIDTH - DIALOGUE_MARGIN * 2
+
+    pyxel.rect(x, y, width, DIALOGUE_HEIGHT, 0)
+    pyxel.rectb(x, y, width, DIALOGUE_HEIGHT, 7)
+
+    pyxel.text(
+        x + 8,
+        y + 8,
+        active_dialogue["speaker"],
+        10
+    )
+
+    lines = textwrap.wrap(
+        active_dialogue["text"],
+        width=40
+    )
+
+    remaining = dialogue_progress
+
+    for i, line in enumerate(lines):
+
+        visible_line = line[:max(0, remaining)]
+
+        pyxel.text(
+            x + 8,
+            y + 24 + i * 9,
+            visible_line,
+            7
+        )
+
+        remaining -= len(line) + 1
+
+    if dialogue_progress >= len(active_dialogue["text"]):
+        pyxel.text(WIDTH - 20, HEIGHT - 16, "Z", 7)
+
 def draw():
     pyxel.cls(0)
 
     draw_map()
+    draw_npcs()
     draw_player()
     draw_debug()
+
+    if game_state == STATE_DIALOGUE:
+        draw_dialogue()
 
 
 pyxel.init(WIDTH, HEIGHT, title="Dungeon Crawl Game", fps=FPS)
