@@ -1,5 +1,5 @@
 import pyxel
-import pyxel
+import json
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -37,28 +37,18 @@ PLAYER_SPRITES = {
     "up":    [(0, 32), (0, 48)],
 }
 
-world_map = [
-    [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
-    [2, 0, 0, 3, 3, 0, 0, 0, 3, 0, 0, 3, 3, 0, 0, 6],
-    [2, 0, 0, 0, 3, 0, 0, 4, 4, 4, 0, 0, 3, 0, 0, 2],
-    [2, 4, 4, 4, 4, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 2],
-    [2, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0, 0, 0, 2],
-    [2, 0, 1, 1, 0, 3, 0, 3, 0, 0, 1, 1, 0, 3, 0, 2],
-    [2, 0, 1, 1, 0, 3, 0, 0, 3, 0, 6, 6, 0, 3, 0, 2],
-    [2, 0, 6, 6, 0, 3, 0, 5, 5, 0, 1, 1, 0, 3, 0, 2],
-    [2, 0, 1, 1, 0, 3, 0, 3, 5, 0, 1, 1, 0, 3, 0, 2],
-    [2, 0, 0, 0, 0, 0, 0, 3, 3, 5, 0, 0, 0, 0, 0, 2],
-    [2, 0, 0, 3, 3, 0, 0, 0, 3, 0, 0, 3, 3, 0, 0, 2],
-    [6, 0, 0, 0, 3, 0, 0, 4, 4, 4, 0, 0, 3, 0, 0, 2],
-    [2, 4, 4, 4, 4, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 2],
-    [2, 0, 0, 3, 3, 0, 0, 0, 3, 0, 0, 3, 3, 0, 0, 2],
-    [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
-]
+def load_map(map_id):
+    map_path = BASE_DIR / "data" / "maps" / f"{map_id}.json"
 
-# world_map = [row * 3 for row in world_map] * 3
+    with open(map_path, "r", encoding="utf-8") as file:
+        return json.load(file)
 
-player_x = 1
-player_y = 3
+current_map = load_map("overworld")
+
+world_map = current_map["tiles"]
+
+player_x = current_map["spawn"]["x"]
+player_y = current_map["spawn"]["y"]
 
 camera_x = 0
 camera_y = 0
@@ -120,6 +110,22 @@ def update_camera():
     camera_x = max(0, min(camera_x, max_camera_x))
     camera_y = max(0, min(camera_y, max_camera_y))
 
+def change_map(map_id, spawn_x, spawn_y):
+    global current_map, world_map
+    global player_x, player_y
+    global player_pixel_x, player_pixel_y
+
+    current_map = load_map(map_id)
+    world_map = current_map["tiles"]
+
+    player_x = spawn_x
+    player_y = spawn_y
+
+    player_pixel_x = player_x * TILE_SIZE
+    player_pixel_y = player_y * TILE_SIZE
+
+    update_camera()
+
 def move_player(dx, dy):
     global player_x, player_y, player_direction
 
@@ -142,6 +148,23 @@ def move_player(dx, dy):
         player_x = new_x
         player_y = new_y
 
+def check_transition():
+    for transition in current_map.get("transitions", []):
+
+        if (
+            player_x == transition["x"]
+            and player_y == transition["y"]
+        ):
+            change_map(
+                transition["target_map"],
+                transition["target_x"],
+                transition["target_y"]
+            )
+
+            return True
+
+    return False
+
 def update():
     if not is_moving():
 
@@ -157,7 +180,14 @@ def update():
         elif pyxel.btn(pyxel.KEY_DOWN):
             move_player(0, 1)
 
+    was_moving = is_moving()
+
     update_player_animation()
+
+    if was_moving and not is_moving():
+        if check_transition():
+            return
+
     update_camera()
 
 def draw_player():
@@ -209,11 +239,24 @@ def draw_map():
                 TILE_SIZE
             )
 
+
+def draw_debug():
+    pyxel.rect(0, 0, WIDTH, 24, 0)
+
+    pyxel.text(4, 4, current_map["name"], 7)
+
+    pyxel.text(
+        4, 14,
+        f"POS: {player_x}, {player_y} | CAM: {camera_x}, {camera_y}",
+        7
+    )
+
 def draw():
     pyxel.cls(0)
 
     draw_map()
     draw_player()
+    draw_debug()
 
 
 pyxel.init(WIDTH, HEIGHT, title="Dungeon Crawl Game", fps=FPS)

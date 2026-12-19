@@ -1,0 +1,28 @@
+{
+    "id": "overworld",
+    "name": "Eastern overworld",
+    "type": "overworld",
+    "perspective": "top_down",
+    "spawn": {
+        "x": 1,
+        "y": 3
+    },
+    "transitions": [
+        {
+            "x": 0,
+            "y": 2,
+            "target_map": "overworld",
+            "target_x": 7,
+            "target_y": 7
+        }
+    ],
+    "tiles": [
+    [1, 1, 6, 1, 6, 1, 1],
+    [1, 1, 6, 1, 6, 1, 1],
+    [6, 4, 4, 5, 4, 0, 1],
+    [1, 5, 4, 5, 4, 5, 1],
+    [6, 4, 4, 4, 4, 4, 1],
+    [1, 5, 5, 5, 0, 5, 1],
+    [1, 1, 1, 1, 1, 1, 1]
+]
+}
