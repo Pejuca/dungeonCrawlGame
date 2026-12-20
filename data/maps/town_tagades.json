@@ -1,7 +1,7 @@
 {
-    "id": "overworld",
-    "name": "Eastern overworld",
-    "type": "overworld",
+    "id": "tagades_town",
+    "name": "Tagades town",
+    "type": "town",
     "perspective": "top_down",
     "tileset": "town",
     "spawn": {

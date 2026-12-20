@@ -46,6 +46,14 @@ TILESETS = {
         9: {"sprite": (1, 16, 16), "walkable": False}, # door-low
         10: {"sprite": (1, 0, 32), "walkable": False}, # special-german-roof
     },
+
+    "town_side": {
+    0: {"sprite": (1, 48, 48),  "walkable": False},  # Sky
+    1: {"sprite": (1, 48, 64), "walkable": True},   # Street
+    2: {"sprite": (1, 0, 80), "walkable": False},  # Ground
+    3: {"sprite": (1, 32, 16), "walkable": False},  # Facade
+    4: {"sprite": (1, 48, 32), "walkable": True},   # Door
+},
 }
 
 PLAYER_SPRITES = {
@@ -61,6 +69,11 @@ PLAYER_SPRITES = {
         "left":  [(0, 0), (0, 16)],
         "right": [(0, 32), (0, 48)],
         "up":    [(0, 32), (0, 48)],
+    },
+
+    "side_view": {
+    "left":  [(16, 64), (32, 64)],
+    "right": [(48, 64), (64, 64)],
     },
 }
 
@@ -139,8 +152,14 @@ def interact():
 
     npc = get_npc_at(x, y)
 
+    if npc is None and is_side_view():
+        npc = get_npc_at(player_x, player_y)
+
     if npc is not None:
         start_dialogue(npc)
+
+def is_side_view():
+    return current_map.get("perspective", "top_down") == "side_view"
 
 def can_move(x, y):
     if x < 0 or x >= len(world_map[0]):
@@ -199,12 +218,15 @@ def update_camera():
     camera_y = max(0, min(camera_y, max_camera_y))
 
 def change_map(map_id, spawn_x, spawn_y):
+    global player_direction
     global current_map, world_map
     global player_x, player_y
     global player_pixel_x, player_pixel_y
 
     current_map = load_map(map_id)
     world_map = current_map["tiles"]
+    if is_side_view():
+        player_direction = "right"
 
     player_x = spawn_x
     player_y = spawn_y
@@ -266,11 +288,13 @@ def update_exploration():
         elif pyxel.btn(pyxel.KEY_RIGHT):
             move_player(1, 0)
 
-        elif pyxel.btn(pyxel.KEY_UP):
-            move_player(0, -1)
+        elif not is_side_view():
 
-        elif pyxel.btn(pyxel.KEY_DOWN):
-            move_player(0, 1)
+            if pyxel.btn(pyxel.KEY_UP):
+                move_player(0, -1)
+
+            elif pyxel.btn(pyxel.KEY_DOWN):
+                move_player(0, 1)
 
     was_moving = is_moving()
 
@@ -314,21 +338,36 @@ def draw_player():
     if is_moving():
         frame = (pyxel.frame_count // 4) % 2
 
-    if current_map["type"] == "overworld":
+    direction = player_direction
+
+    if is_side_view():
+        player_style = "side_view"
+        sprite_height = 32
+
+        if direction not in ("left", "right"):
+            direction = "right"
+
+    elif current_map["type"] == "overworld":
         player_style = "mounted"
+        sprite_height = 16
+
     else:
         player_style = "on_foot"
+        sprite_height = 16
 
-    u, v = PLAYER_SPRITES[player_style][player_direction][frame]
+    u, v = PLAYER_SPRITES[player_style][direction][frame]
+
+    draw_x = player_pixel_x
+    draw_y = player_pixel_y - (sprite_height - TILE_SIZE)
 
     pyxel.blt(
-        player_pixel_x - camera_x,
-        player_pixel_y - camera_y,
+        draw_x - camera_x,
+        draw_y - camera_y,
         0,
         u,
         v,
         TILE_SIZE,
-        TILE_SIZE,
+        sprite_height,
         0
     )
 
@@ -337,14 +376,20 @@ def draw_npcs():
 
         bank, u, v = npc["sprite"]
 
+        sprite_width = npc.get("width", TILE_SIZE)
+        sprite_height = npc.get("height", TILE_SIZE)
+
+        draw_x = npc["x"] * TILE_SIZE
+        draw_y = npc["y"] * TILE_SIZE - (sprite_height - TILE_SIZE)
+
         pyxel.blt(
-            npc["x"] * TILE_SIZE - camera_x,
-            npc["y"] * TILE_SIZE - camera_y,
+            draw_x - camera_x,
+            draw_y - camera_y,
             bank,
             u,
             v,
-            TILE_SIZE,
-            TILE_SIZE,
+            sprite_width,
+            sprite_height,
             0
         )
 

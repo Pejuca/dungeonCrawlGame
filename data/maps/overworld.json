@@ -12,9 +12,9 @@
         {
             "x": 7,
             "y": 7,
-            "target_map": "town_tagades",
+            "target_map": "city_alima",
             "target_x": 0,
-            "target_y": 2
+            "target_y": 12
         }
     ],
     "tiles": [
