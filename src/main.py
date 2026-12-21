@@ -22,6 +22,11 @@ from world import (
     can_move,
 )
 from dialogue import Dialogue
+from character import Character
+
+debug_enabled = True
+
+knight = Character("Knight", "knight")
 
 game_state = STATE_EXPLORATION
 
@@ -291,7 +296,7 @@ def draw_map():
 
 
 def draw_debug():
-    pyxel.rect(0, 0, WIDTH, 24, 0)
+    pyxel.rect(0, 0, WIDTH, 34, 0)
 
     pyxel.text(4, 4, current_map["name"], 7)
 
@@ -301,13 +306,21 @@ def draw_debug():
         7
     )
 
+    pyxel.text(
+        4, 24,
+        f"{knight.class_name} LV:{knight.level} HP:{knight.hp}/{knight.max_hp} MP:{knight.mp}/{knight.max_mp}",
+        7
+    )
+    
 def draw():
     pyxel.cls(0)
 
     draw_map()
     draw_npcs()
     draw_player()
-    draw_debug()
+
+    if debug_enabled:
+        draw_debug()
 
     if game_state == STATE_DIALOGUE:
         dialogue.draw()

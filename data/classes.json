@@ -1,0 +1,80 @@
+{
+    "knight": {
+        "name": "KNIGHT",
+        "hp": 20,
+        "mp": 0,
+        "attributes": {
+            "str": 14,
+            "dex": 10,
+            "con": 14,
+            "int": 10,
+            "wis": 10,
+            "cha": 14
+        }
+    },
+    "fighter": {
+        "name": "FIGHTER",
+        "hp": 24,
+        "mp": 0,
+        "attributes": {
+            "str": 16,
+            "dex": 10,
+            "con": 15,
+            "int": 8,
+            "wis": 10,
+            "cha": 10
+        }
+    },
+    "thief": {
+        "name": "THIEF",
+        "hp": 14,
+        "mp": 0,
+        "attributes": {
+            "str": 10,
+            "dex": 16,
+            "con": 10,
+            "int": 12,
+            "wis": 10,
+            "cha": 12
+        }
+    },
+    "magister": {
+        "name": "MAGISTER",
+        "hp": 10,
+        "mp": 12,
+        "attributes": {
+            "str": 8,
+            "dex": 10,
+            "con": 9,
+            "int": 16,
+            "wis": 12,
+            "cha": 10
+        }
+    },
+    "archer": {
+        "name": "ARCHER",
+        "hp": 16,
+        "mp": 0,
+        "attributes": {
+            "str": 12,
+            "dex": 16,
+            "con": 12,
+            "int": 10,
+            "wis": 12,
+            "cha": 10
+        }
+    },
+    "cleric": {
+        "name": "CLERIC",
+        "hp": 16,
+        "mp": 10,
+        "attributes": {
+            "str": 10,
+            "dex": 10,
+            "con": 12,
+            "int": 12,
+            "wis": 16,
+            "cha": 12
+        }
+    }
+}

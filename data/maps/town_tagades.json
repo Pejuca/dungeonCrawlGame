@@ -33,8 +33,8 @@
             "x": 0,
             "y": 2,
             "target_map": "overworld",
-            "target_x": 7,
-            "target_y": 7
+            "target_x": 21,
+            "target_y": 13
         }
     ],
     "tiles": [

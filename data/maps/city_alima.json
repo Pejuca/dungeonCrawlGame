@@ -30,8 +30,8 @@
             "x": 0,
             "y": 12,
             "target_map": "overworld",
-            "target_x": 7,
-            "target_y": 7
+            "target_x": 2,
+            "target_y": 10
         }
     ],
     "npcs": [

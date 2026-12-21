@@ -8,6 +8,7 @@ TILESETS = {
         4: {"sprite": (0, 16, 0),  "walkable": True}, # Road
         5: {"sprite": (0, 112, 0), "walkable": True}, # Settlement
         6: {"sprite": (0, 80, 0),  "walkable": True}, # Bridge
+        7: {"sprite": (0, 128, 0), "walkable": True}, # Cave entrance
     },
 
     "town": {
@@ -30,7 +31,15 @@ TILESETS = {
     2: {"sprite": (1, 0, 80), "walkable": False},  # Ground
     3: {"sprite": (1, 32, 16), "walkable": False},  # Facade
     4: {"sprite": (1, 48, 32), "walkable": True},   # Door
-},
+    },
+
+    "dungeon": {
+        0: {"sprite": (1, 16, 96),  "walkable": True},  # Floor
+        1: {"sprite": (1, 0, 96), "walkable": False}, # Wall
+        2: {"sprite": (1, 0, 112), "walkable": True},  # Stairs
+        3: {"sprite": (1, 16, 112), "walkable": False}, # Rubble
+        4: {"sprite": (1, 32, 96), "walkable": False}, # Altar
+    },
 }
 
 PLAYER_SPRITES = {
