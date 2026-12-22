@@ -14,18 +14,51 @@
             "name": "Town Guard",
             "x": 7,
             "y": 5,
-            "sprite": [0, 0, 64],
+            "sprite": [0, 0, 80],
             "solid": true,
             "dialogue": "Welcome to Tagades, traveller!"
         },
+
         {
             "id": "priest_01",
             "name": "Father Thomas",
             "x": 4,
-            "y": 6,
-            "sprite": [0, 0, 80],
+            "y": 9,
+            "sprite": [0, 0, 64],
             "solid": true,
-            "dialogue": "Even in these ages of such turmoil, God's loving eye still looks upon us all, I am sure."
+            "dialogue": "Even in these ages of such turmoil, God's loving eye still looks upon us all, I am sure. Would you mind taking me in with you?",
+            "recruit": {
+                "id": "tagades_thomas",
+                "class_id": "cleric"
+            }
+        },
+
+        {
+            "id": "roland",
+            "name": "Roland",
+            "x": 11,
+            "y": 9,
+            "sprite": [0, 0, 96],
+            "solid": true,
+            "dialogue": "My sword has been idle for too long, knight. Perhaps we might travel together.",
+            "recruit": {
+                "id": "tagades_roland",
+                "class_id": "fighter"
+            }
+        },
+
+        {
+            "id": "glorfindel",
+            "name": "Glorfindel",
+            "x": 7,
+            "y": 12,
+            "sprite": [0, 16, 96],
+            "solid": true,
+            "dialogue": "Kill some bad guys? Sure, I can do that!",
+            "recruit": {
+                "id": "archer_glorfindel",
+                "class_id": "archer"
+            }
         }
     ],
     "transitions": [

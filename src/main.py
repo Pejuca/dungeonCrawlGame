@@ -9,6 +9,7 @@ from config import (
     MOVE_SPEED,
     STATE_EXPLORATION,
     STATE_DIALOGUE,
+    STATE_RECRUITMENT,
     DIALOGUE_HEIGHT,
     DIALOGUE_MARGIN,
     DIRECTIONS,
@@ -23,10 +24,17 @@ from world import (
 )
 from dialogue import Dialogue
 from character import Character
+from party import Party
 
 debug_enabled = True
 
 knight = Character("Knight", "knight")
+
+party = Party(
+    knight
+)
+
+pending_recruit = None
 
 game_state = STATE_EXPLORATION
 
@@ -53,7 +61,7 @@ def get_facing_tile():
     return player_x + dx, player_y + dy
 
 def interact():
-    global game_state
+    global game_state, pending_recruit
 
     x, y = get_facing_tile()
 
@@ -63,8 +71,50 @@ def interact():
         npc = get_npc_at(current_map, player_x, player_y)
 
     if npc is not None:
+
+        pending_recruit = None
+
+        if "recruit" in npc:
+            recruit_id = npc["recruit"]["id"]
+
+            if not party.has_recruited(recruit_id):
+                pending_recruit = npc
+
         dialogue.start(npc)
         game_state = STATE_DIALOGUE
+
+def update_recruitment():
+    global game_state, pending_recruit
+
+    if pyxel.btnp(pyxel.KEY_X):
+        pending_recruit = None
+        game_state = STATE_EXPLORATION
+        return
+
+    if pyxel.btnp(pyxel.KEY_Z):
+        if pending_recruit is not None:
+
+            recruited = party.recruit(
+                pending_recruit["name"],
+                pending_recruit["recruit"]["class_id"],
+                pending_recruit["recruit"]["id"]
+            )
+
+            if recruited:
+                remove_recruited_npcs()
+
+        pending_recruit = None
+        game_state = STATE_EXPLORATION
+
+def remove_recruited_npcs():
+    current_map["npcs"] = [
+        npc
+        for npc in current_map.get("npcs", [])
+        if (
+            "recruit" not in npc
+            or not party.has_recruited(npc["recruit"]["id"])
+        )
+    ]
 
 def is_moving():
     return (
@@ -113,6 +163,9 @@ def change_map(map_id, spawn_x, spawn_y):
 
     current_map = load_map(map_id)
     world_map = current_map["tiles"]
+
+    remove_recruited_npcs()
+
     if is_side_view(current_map):
         player_direction = "right"
 
@@ -195,13 +248,62 @@ def update_exploration():
     update_camera()
 
 def update():
-    global game_state
+    global game_state, debug_enabled
+
+    if pyxel.btnp(pyxel.KEY_F1):
+        debug_enabled = not debug_enabled
 
     if game_state == STATE_EXPLORATION:
         update_exploration()
     elif game_state == STATE_DIALOGUE:
         if dialogue.update():
-            game_state = STATE_EXPLORATION
+
+            if pending_recruit is not None:
+                game_state = STATE_RECRUITMENT
+            else:
+                game_state = STATE_EXPLORATION
+
+    elif game_state == STATE_RECRUITMENT:
+        update_recruitment()
+
+def draw_recruitment():
+    if pending_recruit is None:
+        return
+
+    x = 16
+    y = 64
+    width = WIDTH - 32
+    height = 112
+
+    pyxel.rect(x, y, width, height, 0)
+    pyxel.rectb(x, y, width, height, 7)
+
+    pyxel.text(x + 8, y + 8, "Recruit companion?", 10)
+    pyxel.text(
+        x + 8,
+        y + 28,
+        pending_recruit["name"],
+        7
+    )
+    pyxel.text(
+        x + 8,
+        y + 40,
+        pending_recruit["recruit"]["class_id"].upper(),
+        7
+    )
+    pyxel.text(
+        x + 8,
+        y + 56,
+        f"Party members: {len(party.members)}/5",
+        7
+    )
+
+    if party.is_full():
+        pyxel.text(x + 8, y + 76, "Your party is full.", 8)
+        pyxel.text(x + 8, y + 94, "Z / X: Back", 7)
+    else:
+        pyxel.text(x + 8, y + 94, "Z: Recruit", 10)
+        pyxel.text(x + 120, y + 94, "X: Cancel", 7)
 
 def draw_player():
     frame = 0
@@ -296,7 +398,7 @@ def draw_map():
 
 
 def draw_debug():
-    pyxel.rect(0, 0, WIDTH, 34, 0)
+    pyxel.rect(0, 0, WIDTH, 42, 0)
 
     pyxel.text(4, 4, current_map["name"], 7)
 
@@ -311,7 +413,13 @@ def draw_debug():
         f"{knight.class_name} LV:{knight.level} HP:{knight.hp}/{knight.max_hp} MP:{knight.mp}/{knight.max_mp}",
         7
     )
-    
+
+    pyxel.text(
+        4, 34,
+        f"PARTY: {len(party.members)}/{party.MAX_MEMBERS}",
+        7
+    )
+
 def draw():
     pyxel.cls(0)
 
@@ -324,6 +432,9 @@ def draw():
 
     if game_state == STATE_DIALOGUE:
         dialogue.draw()
+
+    elif game_state == STATE_RECRUITMENT:
+        draw_recruitment()
 
 
 pyxel.init(WIDTH, HEIGHT, title="Dungeon Crawl Game", fps=FPS)

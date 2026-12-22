@@ -44,7 +44,11 @@
         "width": 16,
         "height": 16,
         "solid": true,
-        "dialogue": "Many have forgotten these sacred halls. Yet you have found your way here, young knight."
+        "dialogue": "Many have forgotten these sacred halls. Yet you have found your way here, young knight.",
+        "recruit": {
+            "id": "hermit_dgn",
+            "class_id": "magister"
+        }
     }
     ]
 }

@@ -38,13 +38,29 @@
         {
             "id": "citizen_01",
             "name": "Citizen",
-            "x": 12,
+            "x": 6,
             "y": 12,
             "sprite": [0, 16, 32],
             "width": 16,
             "height": 32,
             "solid": false,
             "dialogue": "This city sure is weird, huh?"
+        },
+
+        {
+            "id": "thief_mallory",
+            "name": "Thief Mallory",
+            "x": 12,
+            "y": 12,
+            "sprite": [0, 32, 32],
+            "width": 16,
+            "height": 32,
+            "solid": false,
+            "dialogue": "Out for justice? Not exactly my sort of thing but I am sure to cut some purses on the way.",
+            "recruit": {
+                "id": "alima_thief",
+                "class_id": "thief"
+            }
         }
     ]
 }
