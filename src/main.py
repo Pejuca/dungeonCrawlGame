@@ -10,6 +10,8 @@ from config import (
     STATE_EXPLORATION,
     STATE_DIALOGUE,
     STATE_RECRUITMENT,
+    STATE_ENCOUNTER,
+    STATE_COMBAT,
     DIALOGUE_HEIGHT,
     DIALOGUE_MARGIN,
     DIRECTIONS,
@@ -25,6 +27,8 @@ from world import (
 from dialogue import Dialogue
 from character import Character
 from party import Party
+from encounter import check_encounter
+from combat import Combat
 
 debug_enabled = True
 
@@ -37,6 +41,13 @@ party = Party(
 pending_recruit = None
 
 game_state = STATE_EXPLORATION
+
+active_encounter = None
+
+combat = None
+encounter_origin = None
+
+defeated_encounters = set()
 
 dialogue = Dialogue()
 
@@ -116,6 +127,21 @@ def remove_recruited_npcs():
         )
     ]
 
+def remove_defeated_encounters():
+
+    map_id = current_map["id"]
+
+    current_map["encounters"] = [
+        encounter
+        for encounter in current_map.get(
+            "encounters", []
+        )
+        if (
+            map_id,
+            encounter["id"]
+        ) not in defeated_encounters
+    ]
+
 def is_moving():
     return (
         player_pixel_x != player_x * TILE_SIZE
@@ -165,6 +191,7 @@ def change_map(map_id, spawn_x, spawn_y):
     world_map = current_map["tiles"]
 
     remove_recruited_npcs()
+    remove_defeated_encounters() ## isso aqui só não deveria ser EXCLUSIVIZADO para dungeons? Quero que encontros no Overworld se repitam...
 
     if is_side_view(current_map):
         player_direction = "right"
@@ -216,6 +243,46 @@ def check_transition():
 
     return False
 
+def start_combat():
+    global combat, game_state
+
+    combat = Combat(
+        party,
+        active_encounter
+    )
+
+    game_state = STATE_COMBAT
+
+def start_encounter():
+    global active_encounter, game_state
+    global encounter_origin
+
+    encounter = check_encounter(
+        current_map,
+        player_x,
+        player_y
+    )
+
+    if encounter is None:
+        return
+
+    active_encounter = encounter
+
+    dx, dy = DIRECTIONS[player_direction]
+
+    encounter_origin = (
+        player_x - dx,
+        player_y - dy
+    )
+
+    if encounter.source == "dungeon":
+
+        start_combat()
+
+    else:
+
+        game_state = STATE_ENCOUNTER
+
 def update_exploration():
     if not is_moving():
 
@@ -245,7 +312,79 @@ def update_exploration():
         if check_transition():
             return
 
+        update_camera()
+        start_encounter()
+
+        return
+
     update_camera()
+
+def update_encounter():
+    global game_state, active_encounter
+    global pending_recruit
+
+    option = active_encounter.update()
+
+    if option is None:
+        return
+
+    if option == "Fight":
+
+        start_combat()
+
+    else:
+
+        dialogue.start({
+            "name": "Encounter",
+            "dialogue": f"{option}: not implemented yet."
+        })
+
+        pending_recruit = None
+        active_encounter = None
+
+        game_state = STATE_DIALOGUE
+
+def update_combat():
+    global combat, active_encounter
+    global game_state
+    global player_x, player_y
+    global player_pixel_x, player_pixel_y
+
+    result = combat.update()
+
+    if result is None:
+        return
+
+    if result == "victory":
+
+        if active_encounter.ecounter_id is not None:
+
+            defeated_encounters.add((
+                current_map["id"],
+                active_encounter.encounter_id
+            ))
+
+            remove_defeated_encounters()
+
+    elif result == "escaped":
+
+        player_x, player_y = encounter_origin ## por enquanto devolve na origem; empurrar para trás na direção que veio na próx.
+
+        player_pixel_x = player_x * TILE_SIZE
+        player_pixel_y = player_y * TILE_SIZE
+
+        update_camera()
+
+    elif result == "defeat":
+
+        pyxel.quit()
+        return
+
+    combat = None
+    active_encounter = None
+
+    game_state = STATE_EXPLORATION
+
 
 def update():
     global game_state, debug_enabled
@@ -265,6 +404,38 @@ def update():
 
     elif game_state == STATE_RECRUITMENT:
         update_recruitment()
+
+    elif game_state == STATE_ENCOUNTER:
+        update_encounter()
+
+    elif game_state == STATE_COMBAT:
+        update_combat()
+
+
+def draw_dungeon_encounters():
+
+    if current_map["type"] != "dungeon":
+        return
+
+    for encounter in current_map.get("encounters", []):
+
+        x = encounter["x"] * TILE_SIZE - camera_x
+        y = encounter["y"] * TILE_SIZE - camera_y
+
+        pyxel.rect(
+            x + 3,
+            y + 3,
+            10,
+            10,
+            8
+        )
+
+        pyxel.text(
+            x + 6,
+            y + 5,
+            "E",
+            7
+        )
 
 def draw_recruitment():
     if pending_recruit is None:
@@ -421,10 +592,16 @@ def draw_debug():
     )
 
 def draw():
+
+    if game_state == STATE_COMBAT:
+        combat.draw()
+        return
+
     pyxel.cls(0)
 
     draw_map()
     draw_npcs()
+    draw_dungeon_encounters()
     draw_player()
 
     if debug_enabled:
@@ -435,6 +612,9 @@ def draw():
 
     elif game_state == STATE_RECRUITMENT:
         draw_recruitment()
+
+    elif game_state == STATE_ENCOUNTER:
+        active_encounter.draw()
 
 
 pyxel.init(WIDTH, HEIGHT, title="Dungeon Crawl Game", fps=FPS)

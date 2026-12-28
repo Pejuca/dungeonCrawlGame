@@ -34,6 +34,27 @@
         "target_y": 1
     }
     ],
+    "encounters": [
+        {
+            "id": "crypt_skeletons_01",
+            "x": 7,
+            "y": 10,
+            "enemies": [
+                "skeleton",
+                "skeleton"
+            ]
+        },
+        {
+            "id": "crypt_orcines_01",
+            "x": 11,
+            "y": 7,
+            "enemies": [
+                "orcine",
+                "orcine",
+                "orcine"
+            ]
+        }
+    ],
     "npcs": [
     {
         "id": "hermit_01",

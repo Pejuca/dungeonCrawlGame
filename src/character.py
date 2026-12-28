@@ -32,11 +32,11 @@ class Character:
 
         self.attributes = class_data["attributes"].copy()
 
-        def get_attribute(self, attribute):
-            return self.attributes[attribute]
+    def get_attribute(self, attribute):
+        return self.attributes[attribute]
 
-        def restore_hp(self):
-            self.hp = self.max_hp
+    def restore_hp(self):
+        self.hp = self.max_hp
 
-        def restore_mp(self):
-            self.mp = self.max_mp
+    def restore_mp(self):
+        self.mp = self.max_mp

@@ -1,0 +1,32 @@
+{
+    "orcine": {
+        "name": "Orcine",
+        "hp": 8,
+        "attack": 3,
+        "strategy": "cowardly"
+    },
+    "skeleton": {
+        "name": "Skeleton",
+        "hp": 12,
+        "attack": 4,
+        "strategy": "aggressive"
+    },
+    "wolf": {
+        "name": "Wolf",
+        "hp": 10,
+        "attack": 4,
+        "strategy": "flanker"
+    },
+    "bandit": {
+        "name": "Bandit",
+        "hp": 16,
+        "attack": 5,
+        "strategy": "balanced"
+    },
+    "draconid": {
+        "name": "Draconid",
+        "hp": 64,
+        "attack": 20,
+        "strategy": "balanced"
+    }
+}

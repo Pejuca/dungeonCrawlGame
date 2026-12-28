@@ -22,3 +22,6 @@ DIRECTIONS = {
     "up":    (0, -1),
     "down":  (0, 1),
 }
+
+STATE_ENCOUNTER = "encounter"
+STATE_COMBAT = "combat"
