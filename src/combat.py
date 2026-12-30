@@ -35,6 +35,10 @@ class Combatant:
 
     @property
     def alive(self):
+
+        if self.side == "ally":
+            return self.actor.conscious
+
         return self.actor.hp > 0
 
     @property
@@ -146,6 +150,8 @@ class Combat:
 
             if self.turn_index >= len(self.turn_order):
 
+                self.end_round()
+
                 self.turn_index = 0
                 self.round += 1
 
@@ -227,10 +233,14 @@ class Combat:
 
         damage = attacker.damage
 
-        target.actor.hp = max(
-            0,
-            target.actor.hp - damage
-        )
+        if target.side == "ally":
+            target.actor.take_damage(damage)
+
+        else:
+            target.actor.hp = max(
+                0,
+                target.actor.hp - damage
+            )
 
         self.log = (
             f"{attacker.name} hit {target.name}"
@@ -440,6 +450,20 @@ class Combat:
 
         self.selected = 0
 
+    def end_round(self):
+
+        for unit in self.combatants:
+
+            if unit.side != "ally":
+                continue
+
+            was_dying = unit.actor.dying
+
+            unit.actor.tick_dying()
+
+            if was_dying and unit.actor.dead:
+                self.log = f"{unit.name} breathes no more."
+
     def update(self):
 
         if self.result is not None:
@@ -549,12 +573,28 @@ class Combat:
                     else 8
                 )
 
+                status = ""
+
+                if unit.side == "ally":
+
+                    if unit.actor.dead:
+                        status = "DEAD"
+                        color = 13
+
+                    elif unit.actor.dying:
+                        status = f"DY {unit.actor.hp}"
+                        color = 8
+
+                    elif unit.actor.stabilized:
+                        status = "STABLE"
+                        color = 10
+
                 if not unit.alive:
                     color = 13
 
                 label = (
                     f"{unit.name[:12]} "
-                    f"{unit.actor.hp}"
+                    f"{status or unit.actor.hp}"
                 )
 
                 pyxel.text(

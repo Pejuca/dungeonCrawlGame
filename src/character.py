@@ -32,11 +32,61 @@ class Character:
 
         self.attributes = class_data["attributes"].copy()
 
+        self.stabilized = False
+
+    @property
+    def conscious(self):
+        return self.hp > 0
+
+    @property
+    def dead(self):
+        return self.hp <= -4
+
+    @property
+    def dying(self):
+        return (
+            -4 < self.hp <= 0 and not self.stabilized
+        )
+
+    def take_damage(self, damage):
+
+        if not self.conscious:
+            return
+
+        self.hp = max(0, self.hp - damage)
+
+        if self.hp == 0:
+            self.stabilized = False
+
+    def tick_dying(self):
+
+        if self.dying:
+            self.hp = max(-4, self.hp - 1)
+
+    def stabilize(self):
+
+        if not self.dying:
+            return
+
+        self.hp = 0
+        self.stabilized = True
+
+        return True
+
+    def restore_hp(self):
+
+        if self.dead:
+            return
+
+        self.hp = self.max_hp
+        self.stabilized = False
+
     def get_attribute(self, attribute):
         return self.attributes[attribute]
 
-    def restore_hp(self):
-        self.hp = self.max_hp
-
     def restore_mp(self):
+
+        if self.dead:
+            return
+
         self.mp = self.max_mp

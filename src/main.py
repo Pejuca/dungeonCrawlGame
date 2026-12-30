@@ -357,7 +357,7 @@ def update_combat():
 
     if result == "victory":
 
-        if active_encounter.ecounter_id is not None:
+        if active_encounter.encounter_id is not None:
 
             defeated_encounters.add((
                 current_map["id"],
