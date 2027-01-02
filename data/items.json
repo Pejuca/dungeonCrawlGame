@@ -1,0 +1,280 @@
+{
+    "bludgeon": {
+        "name": "Club",
+        "type": "weapon",
+        "damage": 2,
+        "ranged": false,
+        "two_handed": false,
+        "price": 2
+    },
+    "dagger": {
+        "name": "Dagger",
+        "type": "weapon",
+        "damage": 2,
+        "ranged": true,
+        "two_handed": false,
+        "price": 5,
+        "traits": [
+            "consumable_on_range"
+        ]
+    },
+    "spear": {
+        "name": "Spear",
+        "type": "weapon",
+        "damage": 3,
+        "ranged": true,
+        "two_handed": true,
+        "price": 8,
+        "traits": [
+            "consumable_on_range"
+        ]
+    },
+    "handaxe": {
+        "name": "Hand Axe",
+        "type": "weapon",
+        "damage": 3,
+        "ranged": false,
+        "two_handed": false,
+        "price": 12
+    },
+    "mace": {
+        "name": "Mace",
+        "type": "weapon",
+        "damage": 3,
+        "ranged": false,
+        "two_handed": false,
+        "price": 18,
+        "traits": [
+            "armor_penetration"
+        ]
+    },
+    "sword": {
+        "name": "Short Sword",
+        "type": "weapon",
+        "damage": 3,
+        "ranged": false,
+        "two_handed": false,
+        "price": 40
+    },
+    "longsword": {
+        "name": "Longsword",
+        "type": "weapon",
+        "damage": 4,
+        "ranged": false,
+        "two_handed": false,
+        "price": 60
+    },
+    "battleaxe": {
+        "name": "Battle Axe",
+        "type": "weapon",
+        "damage": 5,
+        "ranged": false,
+        "two_handed": true,
+        "price": 40,
+        "traits": [
+            "low_accuracy"
+        ]
+    },
+    "warhammer": {
+        "name": "Warhammer",
+        "type": "weapon",
+        "damage": 5,
+        "ranged": false,
+        "two_handed": true,
+        "price": 65,
+        "traits": [
+            "armor_penetration"
+        ]
+    },
+    "halberd": {
+        "name": "Halberd",
+        "type": "weapon",
+        "damage": 5,
+        "ranged": false,
+        "two_handed": true,
+        "price": 80,
+        "traits": [
+            "reach"
+        ]
+    },
+    "greatsword": {
+        "name": "Greatsword",
+        "type": "weapon",
+        "damage": 6,
+        "ranged": false,
+        "two_handed": true,
+        "price": 150
+    },
+    "flamberge": {
+        "name": "Flamberge",
+        "type": "weapon",
+        "damage": 7,
+        "ranged": false,
+        "two_handed": true,
+        "price": 400
+    },
+    "shortbow": {
+        "name": "Short Bow",
+        "type": "weapon",
+        "damage": 3,
+        "ranged": true,
+        "two_handed": true,
+        "price": 20
+    },
+    "longbow": {
+        "name": "Long Bow",
+        "type": "weapon",
+        "damage": 4,
+        "ranged": true,
+        "two_handed": true,
+        "price": 55
+    },
+    "crossbow": {
+        "name": "Crossbow",
+        "type": "weapon",
+        "damage": 5,
+        "ranged": true,
+        "two_handed": true,
+        "price": 100,
+        "traits": [
+            "slow"
+        ]
+    },
+    "heavy_crossbow": {
+        "name": "Heavy Crossbow",
+        "type": "weapon",
+        "damage": 6,
+        "ranged": true,
+        "two_handed": true,
+        "price": 200,
+        "traits": [
+            "slow"
+        ]
+    },
+    "musket": {
+        "name": "Heavy Crossbow",
+        "type": "weapon",
+        "damage": 6,
+        "ranged": true,
+        "two_handed": true,
+        "price": 2400,
+        "traits": [
+            "slow", "armor_penetration", "reload"
+        ]
+    },
+    "pistol": {
+        "name": "Heavy Crossbow",
+        "type": "weapon",
+        "damage": 5,
+        "ranged": true,
+        "two_handed": true,
+        "price": 1200,
+        "traits": [
+            "slow", "armor_penetration", "reload"
+        ]
+    },
+    "pourpoint": {
+        "name": "Pourpoint",
+        "type": "armor",
+        "protection": 0,
+        "price": 5
+    },
+    "padded_armor": {
+        "name": "Padded Armor",
+        "type": "armor",
+        "protection": 1,
+        "price": 45
+    },
+    "brigandine": {
+        "name": "Brigandine",
+        "type": "armor",
+        "protection": 2,
+        "price": 250
+    },
+    "chainmail": {
+        "name": "Chainmail",
+        "type": "armor",
+        "protection": 3,
+        "price": 400
+    },
+    "cuirass": {
+        "name": "Cuirass",
+        "type": "armor",
+        "protection": 4,
+        "price": 1200
+    },
+    "full_plate": {
+        "name": "Full Plate",
+        "type": "armor",
+        "protection": 5,
+        "price": 2400
+    },
+    "buckler": {
+        "name": "Buckler",
+        "type": "shield",
+        "protection": 1,
+        "price": 15
+    },
+    "shield": {
+        "name": "Shield",
+        "type": "shield",
+        "protection": 2,
+        "price": 85
+    },
+    "pavise": {
+        "name": "Pavise",
+        "type": "shield",
+        "protection": 3,
+        "price": 240
+    },
+    "bandage": {
+        "name": "Bandage",
+        "type": "consumable",
+        "price": 4
+    },
+    "healing_potion": {
+        "name": "Healing Potion",
+        "type": "consumable",
+        "healing": 8,
+        "price": 45
+    },
+    "greater_healing_potion": {
+        "name": "Greater Healing Potion",
+        "type": "consumable",
+        "healing": 16,
+        "price": 100
+    },
+    "antidote": {
+        "name": "Antidote",
+        "type": "consumable",
+        "price": 20
+    },
+    "tent": {
+        "name": "Tent",
+        "type": "consumable",
+        "price": 15
+    },
+    "empty_bottle": {
+        "name": "Empty Bottle",
+        "type": "misc",
+        "price": 60
+    },
+    "torch": {
+        "name": "Torch",
+        "type": "consumable",
+        "price": 3
+    },
+    "crypt_key": {
+        "name": "Crypt Key",
+        "type": "key"
+    },
+    "dungeon_map": {
+        "name": "Dungeon Map",
+        "type": "map"
+    },
+    "skeleton_key": {
+        "name": "Skeleton Key",
+        "type": "misc",
+        "price": 150
+    }
+}

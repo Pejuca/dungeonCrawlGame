@@ -10,6 +10,11 @@
             "int": 10,
             "wis": 10,
             "cha": 14
+        },
+        "starting_equipment": {
+            "weapon": "greatsword",
+            "armor": "cuirass",
+            "shield": "buckler"
         }
     },
     "fighter": {
@@ -23,6 +28,11 @@
             "int": 8,
             "wis": 10,
             "cha": 10
+        },
+        "starting_equipment": {
+            "weapon": "longsword",
+            "armor": "chainmail",
+            "shield": "bucklet"
         }
     },
     "thief": {
@@ -36,6 +46,10 @@
             "int": 12,
             "wis": 10,
             "cha": 12
+        },
+        "starting_equipment": {
+            "weapon": "shortsword",
+            "armor": "padded_armor"
         }
     },
     "magister": {
@@ -49,6 +63,10 @@
             "int": 16,
             "wis": 12,
             "cha": 10
+        },
+        "starting_equipment": {
+            "weapon": "dagger",
+            "armor": "pourpoint"
         }
     },
     "archer": {
@@ -62,6 +80,10 @@
             "int": 10,
             "wis": 12,
             "cha": 10
+        },
+        "starting_equipment": {
+            "weapon": "shortbow",
+            "armor": "padded_armor"
         }
     },
     "cleric": {
@@ -75,6 +97,10 @@
             "int": 12,
             "wis": 16,
             "cha": 12
+        },
+        "starting_equipment": {
+            "weapon": "bludgeon",
+            "armor": "pourpoint"
         }
     }
 }

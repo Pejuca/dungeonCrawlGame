@@ -20,18 +20,22 @@ class Combatant:
 
             dexterity = actor.get_attribute("dex")
 
-            self.ranged = actor.class_id == "archer"
-
         else:
             self.zone = EXT_ENEMY
 
             dexterity = 10
 
-            self.ranged = False
-
         self.initiative = (
             dexterity + random.randint(1, 6)
         )
+
+    @property
+    def ranged(self):
+
+        if self.side == "ally":
+            return self.actor.ranged
+
+        return False
 
     @property
     def alive(self):
@@ -46,13 +50,26 @@ class Combatant:
 
         if self.side == "ally":
 
-            attribute = "dex" if self.ranged else "str" ## Eventualmente isso deve consultar a arma; n a classe, ate pq fighters podem usar Arco tbm
-
+            attribute = "dex" if self.ranged else "str"
+            
             value = self.actor.get_attribute(attribute)
 
-            return max(1, 3 + (value - 10) // 2)
+            modifier = (value - 10) // 2
+
+            return max(
+                1, self.actor.weapon_damage + modifier
+            )
 
         return self.actor.attack
+
+    @property
+    def protection(self):
+
+        if self.side == "ally":
+
+            return self.actor.protection
+
+        return 0
 
 class Combat:
 
@@ -124,7 +141,7 @@ class Combat:
         return [
             target
             for target in self.combatants
-            if target.side != unit.side and target.alive ## Estranho isto; aqui n está se dizendo que todos no lado aliado sao aliados?
+            if target.side != unit.side and target.alive
         ]
 
     def check_result(self):
@@ -231,7 +248,7 @@ class Combat:
 
     def hit(self, attacker, target):
 
-        damage = attacker.damage
+        damage = max(1, attacker.damage - target.protection)
 
         if target.side == "ally":
             target.actor.take_damage(damage)
@@ -244,7 +261,7 @@ class Combat:
 
         self.log = (
             f"{attacker.name} hit {target.name}"
-            f"for {damage}"
+            f" for {damage}"
         )
 
     def attack(self, attacker, target):

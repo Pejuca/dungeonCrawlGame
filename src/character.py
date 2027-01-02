@@ -1,6 +1,7 @@
 import json
-
 from config import BASE_DIR
+
+from inventory import Inventory, ITEMS
 
 
 def load_classes():
@@ -34,6 +35,18 @@ class Character:
 
         self.stabilized = False
 
+        self.inventory = Inventory(6)
+
+        self.equipment = {
+            "weapon": None,
+            "armor": None,
+            "shield": None
+        }
+
+        self.equipment.update(
+            class_data.get("starting_equipment", {})
+        )
+
     @property
     def conscious(self):
         return self.hp > 0
@@ -47,6 +60,41 @@ class Character:
         return (
             -4 < self.hp <= 0 and not self.stabilized
         )
+
+    @property
+    def ranged(self):
+
+        weapon = self.get_equipped_item("weapon")
+
+        if weapon is None:
+            return False
+
+        return weapon.get("ranged", False)
+
+    @property
+    def weapon_damage(self):
+
+        weapon = self.get_equipped_item("weapon")
+
+        if weapon is None:
+            return 1
+
+        return weapon["damage"]
+
+    @property
+    def protection(self):
+
+        total = 0
+
+        for slot in ("armor", "shield"):
+
+            item = self.get_equipped_item(slot)
+
+            if item is not None:
+
+                total += item.get("protection", 0)
+
+        return total
 
     def take_damage(self, damage):
 
@@ -90,3 +138,74 @@ class Character:
             return
 
         self.mp = self.max_mp
+
+    def get_equipped_item(self, slot):
+
+        item_id = self.equipment.get(slot)
+
+        if item_id is None:
+            return None
+
+        return ITEMS[item_id]
+
+    def equip(self, index):
+
+        if not self.conscious:
+            return False
+
+        if not 0 <= index < len(self.inventory.items):
+            return False
+
+        item_id = self.inventory.items[index]
+
+        item = ITEMS[item_id]
+
+        slot = item["type"]
+
+        if slot not in self.equipment:
+            return False
+
+        if slot == "weapon":
+
+            if item.get("two_handed", False) and self.equipment["shield"] is not None:
+                return False
+
+        elif slot == "shield":
+
+            weapon = self.get_equipped_item("weapon")
+
+            if weapon and weapon.get("two_handed", False):
+                return False
+
+        old_item = self.equipment[slot]
+
+        self.equipment[slot] = item_id
+
+        if old_item is None:
+
+            self.inventory.items.pop(index)
+
+        else:
+
+            self.inventory.items[index] = old_item
+
+        return True
+
+    def unequip(self, slot):
+
+        if not self.conscious:
+            return False
+
+        item_id = self.equipment.get(slot)
+
+        if item_id is None:
+            return False
+
+        if not self.inventory.add(item_id):
+            return False
+
+        self.equipment[slot] = None
+
+        return True
+
+

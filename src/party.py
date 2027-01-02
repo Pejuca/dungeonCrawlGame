@@ -1,4 +1,5 @@
 from character import Character
+from inventory import Inventory
 
 
 class Party:
@@ -9,6 +10,8 @@ class Party:
         self.leader = leader
         self.members = [leader]
         self.recruited_ids = set()
+
+        self.traveler_case = Inventory(12)
 
     def is_full(self):
         return len(self.members) >= self.MAX_MEMBERS
